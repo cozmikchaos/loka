@@ -12,6 +12,8 @@ export function useRealtimeGuide(topic: string, region: string) {
 
   const disconnect = useCallback(() => {
     stream.current?.getTracks().forEach(t => t.stop()); channel.current?.close(); peer.current?.close();
+    if (audio.current) { audio.current.pause(); audio.current.srcObject = null; audio.current.remove(); }
+    audio.current = null;
     stream.current = null; channel.current = null; peer.current = null; setStatus("idle");
   }, []);
 
@@ -23,6 +25,8 @@ export function useRealtimeGuide(topic: string, region: string) {
 
   const connect = useCallback(async () => {
     if (status === "live") { disconnect(); return; }
+    if (status === "connecting") return;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setStatus("connecting"); setError("");
     try {
       const pc = new RTCPeerConnection(); peer.current = pc;
@@ -32,7 +36,13 @@ export function useRealtimeGuide(topic: string, region: string) {
       pc.addTrack(stream.current.getAudioTracks()[0]);
       const dc = pc.createDataChannel("oai-events"); channel.current = dc;
       dc.onopen = () => {
-        dc.send(JSON.stringify({ type:"session.update", session:{ instructions:`You are Loka beside a learner inside an immersive lesson about ${topic}. They are currently at ${region}. Answer their exact question conversationally in 2-3 sentences and refer to something visible or interactive nearby. Never lecture.` } }));
+        dc.send(JSON.stringify({ type:"session.update", session:{
+          type:"realtime",
+          model:"gpt-realtime-2.1",
+          output_modalities:["audio"],
+          audio:{input:{turn_detection:{type:"semantic_vad"}},output:{voice:"marin"}},
+          instructions:`You are Loka beside a learner inside an immersive lesson about ${topic}. They are currently at ${region}. Wait for the learner to speak. Answer only their exact question conversationally in 2-3 sentences and refer to something visible or interactive nearby. Never lecture or start talking without a question.`
+        } }));
         setStatus("live");
       };
       dc.onmessage = e => { try { const event=JSON.parse(e.data); if(event.type==="response.output_audio_transcript.done"&&event.transcript)setTranscript(event.transcript); if(event.type==="error"){setError(event.error?.message||"Realtime voice error");setStatus("error");} } catch {} };
