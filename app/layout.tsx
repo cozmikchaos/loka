@@ -2,21 +2,27 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Loka — Every Lesson Is a World",
-  description: "Step inside an immersive journey through the science of black holes.",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : "http://localhost:3000"),
+  ),
+  title: "Loka — Where Knowledge Becomes Reality",
+  description: "AI-generated immersive lessons you can physically walk through.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
   },
   openGraph: {
-    title: "Loka — Every Lesson Is a World",
-    description: "Step inside an immersive journey through the science of black holes.",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Loka black hole immersive lesson" }],
+    title: "Loka — Where Knowledge Becomes Reality",
+    description: "Step inside the human immune system in an immersive AI-generated lesson.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Loka immersive human immune-system lesson" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Loka — Every Lesson Is a World",
-    description: "Step inside an immersive journey through the science of black holes.",
+    title: "Loka — Where Knowledge Becomes Reality",
+    description: "Step inside the human immune system in an immersive AI-generated lesson.",
     images: ["/og.png"],
   },
 };
