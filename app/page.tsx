@@ -218,6 +218,7 @@ export default function Home() {
   const [muted, setMuted] = useState(false);
   const [aiStations, setAiStations] = useState<Station[] | null>(null);
   const [worldPlan, setWorldPlan] = useState<WorldPlan | null>(null);
+  const [generationError, setGenerationError] = useState("");
   const isGenerated = topic !== "The Human Heart";
   const loadingSteps = isGenerated ? generatedLoading : standardLoading;
   const stationNames = [
@@ -290,6 +291,7 @@ export default function Home() {
     );
     setAiStations(null);
     setWorldPlan(null);
+    setGenerationError("");
     setScreen("loading");
     if (name !== "The Human Heart")
       try {
@@ -305,8 +307,10 @@ export default function Home() {
           };
           if (data.stations?.length === 6) setAiStations(data.stations);
           if (data.world) setWorldPlan(data.world);
-        }
-      } catch {}
+        } else setGenerationError("World generation timed out. Please try again.");
+      } catch {
+        setGenerationError("World generation failed. Please try again.");
+      }
   }
   function generate(e: FormEvent) {
     e.preventDefault();
@@ -533,8 +537,15 @@ export default function Home() {
               <i />
             </div>
             <p>LOKA / AI LESSON ENGINE</p>
-            <h2>{loadingSteps[loadIndex]}</h2>
+            <h2>
+              {generationError || loadingSteps[loadIndex]}
+            </h2>
             <h3>{topic}</h3>
+            {generationError && (
+              <button type="button" onClick={() => launch(topic)}>
+                RETRY GENERATION
+              </button>
+            )}
             <div className="load-track">
               <span
                 style={{
