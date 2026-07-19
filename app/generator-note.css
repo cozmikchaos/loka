@@ -9,13 +9,6 @@
   font: 10px/1.45 Arial, sans-serif;
 }
 
-.prompt-chips::after {
-  content: "MORE EXAMPLES · Black Holes · Earth’s Core · Atomic Structure · Inside DNA · Photosynthesis · Human Brain · Immune System · Ocean Ecosystems · Amazon Rainforest · Weather & Tornadoes · Dinosaurs · Ancient Rome · Ancient Egypt · Medieval Castles · Inside a Computer · Electricity · Robotics · Chemistry Lab · The Water Cycle · World War II";
-  flex: 1 0 100%;
-  margin-top: 5px;
-  padding: 8px 9px;
-  border: 1px solid rgba(155, 202, 255, 0.12);
-  color: #7189aa;
-  font: 7px/1.7 Arial, sans-serif;
-  letter-spacing: 0.04em;
+.generate-copy .prompt-chips {
+  display: none;
 }
