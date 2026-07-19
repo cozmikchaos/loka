@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { PointerLockControls } from "three/examples/jsm/controls/PointerLockControls.js";
 import { VRButton } from "three/examples/jsm/webxr/VRButton.js";
+import { buildThemeWorld } from "./ProceduralThemeWorld";
+import { readBlueprint } from "./worldBlueprint";
 
 type Props = { topic: string; infection: boolean; demo: string | null; onRegion: (name: string, progress: number) => void; onLocked: (locked: boolean) => void };
 
@@ -34,11 +36,13 @@ export default function ImmersiveScene({ topic, infection, demo, onRegion, onLoc
     const lungs=new THREE.Group();lungs.position.set(0,2,-50);for(let i=0;i<2;i++){const lung=new THREE.Mesh(new THREE.SphereGeometry(2.7,28,20),new THREE.MeshStandardMaterial({color:0xff8aaa,transparent:true,opacity:.5,roughness:.55}));lung.scale.set(.7,1.35,.48);lung.position.x=i?2.2:-2.2;lungs.add(lung)}scene.add(lungs);
     const lymph=new THREE.Group();lymph.position.set(0,.5,-86);for(let i=0;i<7;i++){const node=new THREE.Mesh(new THREE.IcosahedronGeometry(.7+Math.random()*.25,2),new THREE.MeshStandardMaterial({color:0x67d8c7,emissive:0x0c3d38,emissiveIntensity:1}));node.position.set((Math.random()-.5)*6,Math.random()*4,(Math.random()-.5)*5);lymph.add(node)}scene.add(lymph);
     const antibodies=Array.from({length:16},(_,i)=>{const y=new THREE.Group();const mat=new THREE.MeshBasicMaterial({color:0x68e8ff});for(const r of [-.6,.6]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.8,6),mat);arm.rotation.z=r;arm.position.y=.25;y.add(arm)}y.position.set((Math.random()-.5)*8,Math.random()*4,-75-Math.random()*18);scene.add(y);return y});
-    const modules=new THREE.Group();scene.add(modules);
+    const modules=new THREE.Group();scene.add(modules);const blueprint=!atom&&!egypt?readBlueprint(topic):null;
     if(generated){
       vessel.visible=false;vesselLines.visible=false;heart.visible=false;lungs.visible=false;lymph.visible=false;redCells.forEach(x=>x.visible=false);immune.forEach(x=>x.visible=false);
       const glow=new THREE.MeshStandardMaterial({color:palette,emissive:egypt?0x2a1305:palette,emissiveIntensity:egypt?.04:.8,roughness:egypt?.82:.3,metalness:egypt?0:.25});
-      if(atom){
+      if(blueprint){
+        buildThemeWorld(scene,modules,floor,blueprint);
+      }else if(atom){
         scene.background=new THREE.Color(0x01030c);scene.fog=new THREE.FogExp2(0x080b26,.009);floor.visible=false;
         const protonMat=new THREE.MeshStandardMaterial({color:0xff416c,emissive:0x8b0929,emissiveIntensity:.8,roughness:.3});const neutronMat=new THREE.MeshStandardMaterial({color:0x55a7ff,emissive:0x123f85,emissiveIntensity:.7,roughness:.3});const electronMat=new THREE.MeshBasicMaterial({color:0x9affff});
         for(let station=0;station<6;station++){const z=-8-station*21;const nucleus=new THREE.Group();nucleus.position.set(0,1.7,z);for(let i=0;i<8+station*2;i++){const particle=new THREE.Mesh(new THREE.SphereGeometry(.3,18,14),i%2?protonMat:neutronMat);particle.position.set((i%3-1)*.42,(Math.floor(i/3)%3-1)*.4,(i%2-.5)*.45);nucleus.add(particle)}modules.add(nucleus);for(let shell=1;shell<=Math.min(3,1+Math.floor(station/2));shell++){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.6+shell*.75,.018,6,96),new THREE.MeshBasicMaterial({color:0x6feaff,transparent:true,opacity:.42}));ring.position.set(0,1.7,z);ring.rotation.set(shell*.55,shell*.38,0);modules.add(ring);for(let e=0;e<shell*2;e++){const electron=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),electronMat);const a=e/(shell*2)*Math.PI*2;electron.position.set(Math.cos(a)*(1.6+shell*.75),1.7+Math.sin(a)*(1.6+shell*.75),z);modules.add(electron)}}}
